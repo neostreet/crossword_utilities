@@ -1,0 +1,115 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#ifdef WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#ifndef CYGWIN
+#define O_BINARY 0
+#endif
+#endif
+
+#define LINEFEED 0x0a
+
+static char usage[] = "usage: print_grid (-theme_words) filename\n";
+static char couldnt_open[] = "couldn't open %s\n";
+static char couldnt_get_status[] = "couldn't get status of %s\n";
+
+static char malloc_failed[] = "malloc of %d bytes failed\n";
+static char read_failed[] = "%s: read of %d bytes failed\n";
+
+#define MAX_WORD_LEN 20
+char word[MAX_WORD_LEN+1];
+int word_len_counts[MAX_WORD_LEN-2];
+
+static void GetLine(FILE *fptr,char *line,int *line_len,int maxllen);
+int read_grid(char *filename,char **in_buf_pt,int *width_pt,int *height_pt,int lower,int upper);
+void compress(char *in_buf,int width,int height);
+
+int main(int argc,char **argv)
+{
+  int m;
+  int n;
+  int retval;
+  char *in_buf;
+  int curr_arg;
+  bool bThemeWords;
+  int width;
+  int height;
+  int chara;
+
+  if ((argc < 2) || (argc > 3)) {
+    printf(usage);
+    return 1;
+  }
+
+  bThemeWords = false;
+
+  for (curr_arg = 1; curr_arg < argc; curr_arg++) {
+    if (!strcmp(argv[curr_arg],"-theme_words"))
+      bThemeWords = true;
+    else
+      break;
+  }
+
+  if (argc - curr_arg != 1) {
+    printf(usage);
+    return 2;
+  }
+
+  retval = read_grid(argv[curr_arg],&in_buf,&width,&height,0,0);
+
+  if (retval) {
+    printf("read_grid(() of %s failed: %d\n",filename,retval);
+    return 3;
+  }
+
+  compress(in_buf,width,height);
+
+  for (m = 0; m < height; m++) {
+    for (n = 0; n < width; n++) {
+      chara = in_buf[m * width + n];
+
+      if (bThemeWords) {
+        if ((chara >= 'a') && (chara <= 'z'))
+          chara = '.';
+      }
+
+      putchar(chara);
+    }
+
+    putchar(0x0a);
+  }
+
+  free(in_buf);
+
+  return 0;
+}
+
+static void GetLine(FILE *fptr,char *line,int *line_len,int maxllen)
+{
+  int chara;
+  int local_line_len;
+
+  local_line_len = 0;
+
+  for ( ; ; ) {
+    chara = fgetc(fptr);
+
+    if (feof(fptr))
+      break;
+
+    if (chara == '\n')
+      break;
+
+    if (local_line_len < maxllen - 1)
+      line[local_line_len++] = (char)chara;
+  }
+
+  line[local_line_len] = 0;
+  *line_len = local_line_len;
+}
