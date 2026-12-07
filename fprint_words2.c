@@ -116,7 +116,7 @@ int main(int argc,char **argv)
     retval = read_grid(filename,&in_buf,&width,&height,lower,upper);
 
     if (retval) {
-      printf("read_grid(() failed: %d\n",retval);
+      printf("read_grid(() of %s failed: %d\n",filename,retval);
       continue;
     }
 
