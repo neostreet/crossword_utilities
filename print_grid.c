@@ -26,7 +26,6 @@ static char read_failed[] = "%s: read of %d bytes failed\n";
 char word[MAX_WORD_LEN+1];
 int word_len_counts[MAX_WORD_LEN-2];
 
-static void GetLine(FILE *fptr,char *line,int *line_len,int maxllen);
 int read_grid(char *filename,char **in_buf_pt,int *width_pt,int *height_pt,int lower,int upper);
 void compress(char *in_buf,int width,int height);
 
@@ -124,28 +123,4 @@ int main(int argc,char **argv)
     printf("  theme_letters = %d, blocks = %d\n",theme_letters,blocks);
 
   return 0;
-}
-
-static void GetLine(FILE *fptr,char *line,int *line_len,int maxllen)
-{
-  int chara;
-  int local_line_len;
-
-  local_line_len = 0;
-
-  for ( ; ; ) {
-    chara = fgetc(fptr);
-
-    if (feof(fptr))
-      break;
-
-    if (chara == '\n')
-      break;
-
-    if (local_line_len < maxllen - 1)
-      line[local_line_len++] = (char)chara;
-  }
-
-  line[local_line_len] = 0;
-  *line_len = local_line_len;
 }
