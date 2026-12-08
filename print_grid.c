@@ -15,7 +15,7 @@
 
 #define LINEFEED 0x0a
 
-static char usage[] = "usage: print_grid (-theme_words) filename\n";
+static char usage[] = "usage: print_grid (-theme_words) (-blocks) (-verbose) filename\n";
 static char couldnt_open[] = "couldn't open %s\n";
 static char couldnt_get_status[] = "couldn't get status of %s\n";
 
@@ -38,20 +38,30 @@ int main(int argc,char **argv)
   char *in_buf;
   int curr_arg;
   bool bThemeWords;
+  bool bBlocks;
+  bool bVerbose;
   int width;
   int height;
   int chara;
+  int theme_letters;
+  int blocks;
 
-  if ((argc < 2) || (argc > 3)) {
+  if ((argc < 2) || (argc > 5)) {
     printf(usage);
     return 1;
   }
 
   bThemeWords = false;
+  bBlocks = false;
+  bVerbose = false;
 
   for (curr_arg = 1; curr_arg < argc; curr_arg++) {
     if (!strcmp(argv[curr_arg],"-theme_words"))
       bThemeWords = true;
+    else if (!strcmp(argv[curr_arg],"-blocks"))
+      bBlocks = true;
+    else if (!strcmp(argv[curr_arg],"-verbose"))
+      bVerbose = true;
     else
       break;
   }
@@ -61,22 +71,45 @@ int main(int argc,char **argv)
     return 2;
   }
 
+  if (bThemeWords && bBlocks) {
+    printf("can't specify -theme_words and -blocks\n");
+    return 3;
+  }
+
+  printf("%s\n",argv[curr_arg]);
+
   retval = read_grid(argv[curr_arg],&in_buf,&width,&height,0,0);
 
   if (retval) {
-    printf("read_grid(() of %s failed: %d\n",filename,retval);
-    return 3;
+    printf("read_grid(() of %s failed: %d\n",argv[curr_arg],retval);
+    return 4;
   }
 
   compress(in_buf,width,height);
 
+  theme_letters = 0;
+  blocks = 0;
+
   for (m = 0; m < height; m++) {
+    printf("  ");
+
     for (n = 0; n < width; n++) {
       chara = in_buf[m * width + n];
 
+      if ((chara >= 'A') && (chara <= 'Z'))
+        theme_letters++;
+      else if (chara == '.')
+        blocks++;
+
       if (bThemeWords) {
-        if ((chara >= 'a') && (chara <= 'z'))
-          chara = '.';
+        if ((chara >= 'A') && (chara <= 'Z'))
+          ;
+        else
+          chara = ' ';
+      }
+      else if (bBlocks) {
+        if (chara != '.')
+          chara = ' ';
       }
 
       putchar(chara);
@@ -86,6 +119,9 @@ int main(int argc,char **argv)
   }
 
   free(in_buf);
+
+  if (bVerbose)
+    printf("  theme_letters = %d, blocks = %d\n",theme_letters,blocks);
 
   return 0;
 }
