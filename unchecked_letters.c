@@ -93,7 +93,7 @@ static int unchecked_letters(char *filename,int bVerbose)
   if (bVerbose)
     print_grid(in_buf,width,height);
 
-  printf("num_unchecked_letters = %d\n",num_unchecked_letters);
+  printf("  num_unchecked_letters = %d\n",num_unchecked_letters);
 
   free(in_buf);
 
