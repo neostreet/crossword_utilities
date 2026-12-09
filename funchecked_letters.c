@@ -77,6 +77,8 @@ int main(int argc,char **argv)
     if (feof(fptr0))
       break;
 
+    printf("%s\n",filename);
+
     retval = unchecked_letters(filename,bVerbose);
 
     if (retval)
@@ -118,9 +120,7 @@ static int unchecked_letters(char *filename,int bVerbose)
   char *in_buf;
   int width;
   int height;
-  int puzzle_size;
   int num_unchecked_letters;
-  double unchecked_pct;
 
   retval = read_grid(filename,&in_buf,&width,&height,0,0);
 
@@ -130,17 +130,12 @@ static int unchecked_letters(char *filename,int bVerbose)
   }
 
   compress(in_buf,width,height);
-  puzzle_size = width * height;
   num_unchecked_letters = count_unchecked_letters(in_buf,width,height);
 
   if (bVerbose)
     print_grid(in_buf,width,height);
 
-  unchecked_pct = (double)num_unchecked_letters / (double)puzzle_size * (double)100;
-
-  printf("%s: %d x %d, unchecked_letters %6.2lf%% (%d %d)\n",
-    filename,width,height,
-    unchecked_pct,num_unchecked_letters,puzzle_size);
+  printf("  num_unchecked_letters = %d\n",num_unchecked_letters);
 
   free(in_buf);
 
@@ -228,6 +223,8 @@ static void print_grid(char *grid,int width,int height)
   p = 0;
 
   for (m = 0; m < height; m++) {
+    printf("  ");
+
     for (n = 0; n < width; n++)
       putchar(grid[p++]);
 
