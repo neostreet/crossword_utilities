@@ -60,6 +60,8 @@ int main(int argc,char **argv)
     return 2;
   }
 
+  printf("%s\n",argv[curr_arg]);
+
   retval = unchecked_letters(argv[curr_arg],bVerbose);
 
   if (retval) {
@@ -179,6 +181,8 @@ static void print_grid(char *grid,int width,int height)
   p = 0;
 
   for (m = 0; m < height; m++) {
+    printf("  ");
+
     for (n = 0; n < width; n++)
       putchar(grid[p++]);
 
